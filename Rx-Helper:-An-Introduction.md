@@ -1,3 +1,5 @@
+_To see a specific example, check out the [Days Without Accident](https://github.com/deanius/rx-helper/wiki/Case-Study:-Days-Without-Accident) Case Study in the wiki._
+
 # Rx Helper - What is it?
 
 A library to help you use the power of RxJS to:

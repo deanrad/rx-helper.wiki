@@ -4,7 +4,7 @@ A library to help you use the power of RxJS to:
 
 - Modularize your apps, building out from a core of framework-independent logic
 - Stub out unknowns so you can get right to work on the essence of your application
-- Have a clean architecture that allows you to swap out UI frameworks, persistence tiers, or _any other component_ while leaving most of your program unchanged.
+- Have a [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) that allows you to swap out UI frameworks, persistence tiers, or _any other component_ while leaving most of your program unchanged.
 
 Like JQuery enabled a boom in productivity by paving over differences between browsers, Rx-Helper allows you to pave over differences between:
 

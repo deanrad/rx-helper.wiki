@@ -16,9 +16,9 @@ You could reasonably infer that it is the combined output of two processes (aka 
 - A stream of daily Reports, which continue to count days without accidents
 - A stream of accidents, which may or may not occur on a given day.
 
-Our ability to infer this is aided by each event being labeled with its type: `dailyReport|accident`, and then some fields that are relevant to that type. This is basically the [Flux Standard Action](https://github.com/redux-utilities/flux-standard-action) pattern, which groups fields into a `payload`, but otherwise
+Our ability to infer this is aided by each event being labeled with its type: `dailyReport|accident`, and then some fields that are relevant to that type. This is basically the [Flux Standard Action](https://github.com/redux-utilities/flux-standard-action) pattern, which groups fields into a `payload`:
 
-`{ type: 'dailyReport', payload: { date: "2019-01-04", daysWithoutAccident: 1 } }
+`{ type: 'dailyReport', payload: { date: "2019-01-04", daysWithoutAccident: 1 } }`
 
 Now - How would you go about building such an app that creates output like the above? Take some time to sketch out your own solution if you want, before reading about the Rx-Helper way.
 
@@ -39,7 +39,7 @@ Actions given to `process` become part of the Action Stream, as well as conseque
 
 The first stream is that of an accident happening, midday each day, with probability 1 in 100.
 
-We'll define a process that — upon startup — randomly causes an `accident` event to be added to the Action Stream. This is using the `rxjs-compat` syntax for clarity, combined with the `on` method from the `rx-helper` library, which combine to produce the cleanest-possible Rx code.
+We'll use an event-handler-like syntax to deinfe a process that — upon startup — randomly causes an `accident` event to be added to the Action Stream. We're using the `rxjs-compat` syntax for clarity, combined with the `on` method from the `rx-helper` library, which together produce the cleanest-possible RxJS code.
 
 ```js
 agent.on('start', () => {
@@ -53,12 +53,13 @@ agent.on('start', () => {
 }, {type: 'accident'})           // And add it to the Action Stream as type: 'accident'
 ```
 
-There's no wasted code, setTimeout, `async/await` or even local variables! Let's dig in..
+There's no setInterval, `async/await` or even local variables to track state - magic! Let's dig in..
 
-The first argument to `on` is the trigger for when the function will be run. We already added an event to the Action Stream that will ensure this function is run once. Once run, the Observable of **accidents-over-time** will sit there, causing accident events to be processed on random days - We have our Chaos Monkey!
+The first argument to `on` is the trigger for when the function will be run - an action of type `start`. We already added an event to the Action Stream that will ensure this function is run once. Once run, the Observable of **accidents-over-time** will be running, causing accident FSA's to be processed on random days - We have our Chaos Monkey!
 
-## Concurrency
-Similarly, we also need an Observable of daily reports to be part of the Action Stream.
+## Concurrently...
+
+We also need an Observable of daily reports to be part of the Action Stream. We can use `scan`, an RxJS reducer-over-time, to produce an object that would be the payload of a `dailyReport` event.
 
 ```js
 agent.on('start', () => {
@@ -71,8 +72,9 @@ agent.on('start', () => {
     type: 'dailyReport'     // Add it to the Action Stream as type: 'dailyReport'
 }
 ```
+Beautiful! But any time an accident occurs, we need to stop the counting and start again. In other words we need to _cut off_ the previous count.
 
-But any time an accident occurs, we need to stop the counting and start again. In other words we need to _cut off_ the previous count. Using Rx-Helper, the above needs only two modifications:
+Using Rx-Helper, the above needs only two modifications:
 
 - Start counting on **either** a `start` or an `accident`
 - Terminate (and restart) counting upon an `accident`
@@ -103,13 +105,13 @@ And now you can plainly see all of our accident-reporting logic, and you're read
 # The Most Frequently Asked Question
 
 **Where are all the Moving Parts?**
-The beauty of this declarative, Observable style is that there *are no moving parts*!
+The beauty of this declarative, Observable style is that there *are no moving parts*! 🤯
 
-The business rules you are given translate very cleanly into declarative logic. A single call to `agent.process` is enough to set chains of behavior in motion. And the chains are very declarative. A rule such as:
+The business rules you are given translate very cleanly into declarative logic. A rule such as:
 
 > On startup, produce an accident every X seconds, with probability Y
 
-A rule such as that is implemented by establishing a mapping from the cause (an action of type 'start'), to the effect: an object that represents *"an accident every X seconds, with probability Y"*. Our 'event handler'—the second argument to `on`— returns an Observable. And since the agent subscribes (and possibly unsubscribes) from these returned Observables according to the `concurrency` mode, the work of opening the subscription and managing it is hidden from you. You simply say *what should be* and the agent will 'make it so'. That's a helpful agent!
+A rule such as that is implemented by establishing a mapping from the cause (an action of type 'start'), to the effect: an object that represents *"an accident every X seconds, with probability Y"*. Our 'event handler'—the second argument to `on`— returns an Observable. And since the agent subscribes (and possibly unsubscribes) from these returned Observables according to the `concurrency` mode, the work of opening the subscription and managing it is hidden from you. You simply say *what should be* and the agent will *'make it so'*. That's a helpful agent!
 
 # Takeaway: Values Over Time are a Thing!
 

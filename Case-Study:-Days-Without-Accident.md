@@ -10,7 +10,7 @@ Consider the following stream of events, which I would guess would be intelligib
   dailyReport: date: 2019-01-04, daysWithoutAccident: 1
 ```
 
-You can read it as the sum (aka `merge`) of two streams:
+You could probably infer that it is the combined output of two processes (aka *streams*):
 
 - A stream of daily Reports, which continue to count days without accidents
 - A stream of accidents, which may or may not occur on a given day.

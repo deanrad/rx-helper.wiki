@@ -8,17 +8,24 @@ Consider the following stream of events, which I would guess would be intelligib
   accident: date: 2019-01-03, severity: 7
   dailyReport: date: 2019-01-03, daysWithoutAccident: 0
   dailyReport: date: 2019-01-04, daysWithoutAccident: 1
+  ...
 ```
 
-You could probably infer that it is the combined output of two processes (aka *streams*):
+You could reasonably infer that it is the combined output of two processes (aka *streams*):
 
 - A stream of daily Reports, which continue to count days without accidents
 - A stream of accidents, which may or may not occur on a given day.
 
+Our ability to infer this is aided by each event being labeled with its type: `dailyReport|accident`, and then some fields that are relevant to that type. This is basically the [Flux Standard Action](https://github.com/redux-utilities/flux-standard-action) pattern, which groups fields into a `payload`, but otherwise
+
+`{ type: 'dailyReport', payload: { date: "2019-01-04", daysWithoutAccident: 1 } }
+
+Now - How would you go about building such an app that creates output like the above? Take some time to sketch out your own solution if you want, before reading about the Rx-Helper way.
+
 ## The Agent
 
-When you use Rx-Helper, you get a helping agent, which you tell to do work for you
-in one of a couple of ways. The first, is to tell it to process a Flux Standard Action. Let's process an FSA of type `start`, which we can use to trigger other behavior.
+When you use Rx-Helper, you get a helping agent, It has a concept of an Action Stream - a work queue essentially - just like the V8 JavaScript runtime. You tell it to do work for you
+in one of a couple of ways. The first, is to tell it to `process` a Flux Standard Action. Let's process an FSA of type `start`, which we can use to trigger other behavior.
 
 ```js
 import { agent } from 'rx-helper'
@@ -30,7 +37,7 @@ Actions given to `process` become part of the Action Stream, as well as conseque
 
 ## Events Over Time
 
-Lets say that an accident happens at midday, with probability 1 in 100.
+The first stream is that of an accident happening, midday each day, with probability 1 in 100.
 
 We'll define a process that — upon startup — randomly causes an `accident` event to be added to the Action Stream. This is using the `rxjs-compat` syntax for clarity, combined with the `on` method from the `rx-helper` library, which combine to produce the cleanest-possible Rx code.
 

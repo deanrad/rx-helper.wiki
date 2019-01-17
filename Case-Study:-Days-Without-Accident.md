@@ -21,8 +21,7 @@ When you use Rx-Helper, you get a helping agent, which you tell to do work for y
 in one of a couple of ways. The first, is to tell it to process a Flux Standard Action. Let's process an FSA of type `start`, which we can use to trigger other behavior.
 
 ```js
-import { Agent } from 'rx-helper'
-const agent = new Agent()
+import { agent } from 'rx-helper'
 
 agent.process({ type: 'start' })
 ```
@@ -33,7 +32,7 @@ Actions given to `process` become part of the Action Stream, as well as conseque
 
 Lets say that an accident happens at midday, with probability 1 in 100.
 
-We'll define a process that — upon startup — randomly causes an `accident` event to be added to the Action Stream. This is using the `rx-compat` syntax for clarity, combined with the `on` method from the `rx-helper` library, which combine to produce the cleanest-possible Rx code.
+We'll define a process that — upon startup — randomly causes an `accident` event to be added to the Action Stream. This is using the `rxjs-compat` syntax for clarity, combined with the `on` method from the `rx-helper` library, which combine to produce the cleanest-possible Rx code.
 
 ```js
 agent.on('start', () => {
@@ -41,7 +40,7 @@ agent.on('start', () => {
        .delay(1000*60*60*12).                // at midday
        .filter(() => Math.random() < 0.01)   // if we're unlucky
        .map(() => ({                         // create the accident info
-           date: new Date()
+           date: new Date(),
            severity: Math.random().toString(7)[2]
        }))
 }, {type: 'accident'})           // And add it to the Action Stream as type: 'accident'
@@ -81,7 +80,7 @@ agent.on(/start|accident/, () => {        // Upon an accident *or* the start of 
            count: count + 1
        }), {count: 0})
 }, {
-    type: 'dailyReport'
+    type: 'dailyReport',
     concurrency: 'cutoff'           // Replace the last counter, starting a new one
 }
 ```
@@ -93,3 +92,24 @@ agent.addFilter(({ action }) => console.log(action))
 ```
 
 And now you can plainly see all of our accident-reporting logic, and you're ready to bind it to a view layer.
+
+# The Most Frequently Asked Question
+
+**Where are all the Moving Parts?**
+The beauty of this declarative, Observable style is that there *are no moving parts*!
+
+The business rules you are given translate very cleanly into declarative logic. A single call to `agent.process` is enough to set chains of behavior in motion. And the chains are very declarative. A rule such as:
+
+> On startup, produce an accident every X seconds, with probability Y
+
+A rule such as that is implemented by establishing a mapping from the cause (an action of type 'start'), to the effect: an object that represents *"an accident every X seconds, with probability Y"*. Our 'event handler'—the second argument to `on`— returns an Observable. And since the agent subscribes (and possibly unsubscribes) from these returned Observables according to the `concurrency` mode, the work of opening the subscription and managing it is hidden from you. You simply say *what should be* and the agent will 'make it so'. That's a helpful agent!
+
+# Takeaway: Values Over Time are a Thing!
+
+The 'aha' insight is that you can even *have* a variable representing *"an accident every X seconds, with probability Y"*. Before I worked with Observables, such as in my days with Ruby, I knew of no such data type, so it was unthinkable that the return value of a function could be *"an accident every X seconds, with probability Y"*. In the real world, we have no problem conceiving of streams of items over time. For example, if I successfully apply for a job, the return value I expect is a **Salary** - a paycheck every X days, with probability 1.0! It is strange however that one can program so long before encountering a data type like Observable that allows for the first-class representation of things like that.
+
+Understanding Observables is the hard part. The Rx-Helper agent just helps you tie them together using event names of your own choosing, which makes for scalable, readable applications. Happy Coding!
+
+# Live version
+Check out a working version of this [on Runkit](https://runkit.com/deanius/5c3f8310c040c000125fe41e), and leave your comments, share and lets create a discussion!
+

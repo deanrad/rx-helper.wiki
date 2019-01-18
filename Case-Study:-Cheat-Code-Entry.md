@@ -41,10 +41,10 @@ Additionally we have some imports and constants:
 ```js
 const { agent } = require('rx-helper')
 const { of, empty, from, interval, zip, race, timer } = require('rxjs')
-const { map, take, toArray, filter, mapTo, tap, timestamp, flatMap } = require('rxjs/operators')
-require("rxjs-compat")
+const { map, take, toArray, filter, tap, timestamp } = require('rxjs/operators')
+
 const codeTimeout = 5000
-const keyInterval = 500 // can do 7 of these
+const keyInterval = 500
 
 const theCode = "ABBABA"         // the code
 const testKeys  = [
@@ -64,7 +64,7 @@ const testKeys  = [
 Lastly, we show all events in the console, and subscribe to these test keystrokes for testing, spacing them out over time:
 
 ```js
- agent.filter(() => true, ({ action }) => console.log(action.payload)) //  + " " + (Date.now() % 100000)))
+ agent.filter(() => true, ({ action }) => console.log(action.payload || "/"))
 
  agent.subscribe(zip(interval(keyInterval), from(testKeys), (_, k) => k), {type: 'key'})
  null

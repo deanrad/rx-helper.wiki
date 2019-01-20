@@ -75,41 +75,6 @@ cd rx-helper && npm install && npm start
 http://localhost:3120
 ```
 
-# Web Sockets
 
-Web Sockets are longer lived then a single request, so it's important that each client has its own renderer, and that the renderer is unsubscribed when that client disconnects. To do this with Rx-Helper will require:
 
-- Naming each renderer uniquely
-- Storing a reference to the renderer's subscription
-
-We detect a client connection, and see its unique id like this:
-
-```js
-io.on("connection", client => {
-  console.log(`Got a client connection: ${client.id}`)
-
-  // set up this client to get notifications via client.emit
-})
-```
-
-Now we set up that client with a unique renderer. For an example from the [Hotel California] repo:
-
-```js
-io.on("connection", client => {
-  console.log(`Got a client connection: ${client.id}`)
-
-  const sub = agent.on("setOccupancy",
-    ({ action }) => {
-      client.emit(action.type, action.payload);
-    },
-    { name: `client-${client.id}` }
-  );
-
-  client.on("disconnect", () => {
-    sub.unsubscribe();
-    console.log("Client disconnected");
-  });
-})
-  
-```
 

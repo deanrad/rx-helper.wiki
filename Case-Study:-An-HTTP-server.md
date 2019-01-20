@@ -64,6 +64,17 @@ The main benefit comes from the fact that now there is a single object, the acti
 - What requests were also being processed during this one?
 - Can we rate-limit by country?
 
+# Demo
+
+Clone the rx-helper repo, and its main startup script will run the server in the file [demos/express](https://github.com/deanius/rx-helper/blob/master/demos/express/index.js)
+
+```
+git clone https://github.com/deanius/rx-helper
+cd rx-helper && npm install && npm start
+
+http://localhost:3120
+```
+
 # Web Sockets
 
 TODO

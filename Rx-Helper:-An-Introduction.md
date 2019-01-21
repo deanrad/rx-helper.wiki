@@ -101,7 +101,7 @@ on(/routeNav|addToCart/, ({ action }) => {
 }, {concurrency: 'serial'})
 ```
 
-## Solution 3 - Marble Testing
+## Solution 3: Marble Testing
 
 While I don't yet have examples in this repo, using Observables, particularly the RxJS implementation, gives you a testing story that can structure your tests as assertions-over-time. The following tests the `throttleTime` function - whose behavior is to rate-limit a stream. The test runs *synchronously*, without the need to inject mocks, because it runs in the RxJS universe where time is abstracted away to just numbers.
 

@@ -64,7 +64,7 @@ This will allow us to set colors not just by function calls, but indirectly by t
 
 ## Do the Startup Dance
 
-One of my favorite metaphors for RxJS Observables is a dance. A dance is a series of movements over time, and an Observable is a series of events over time. Upon startup, we blinked the lock LED red. This means we processed some "setColor" actions with a certain timing. I think if you look at the code, it'll show exactly how it did this:
+One of my favorite metaphors for RxJS Observables is a dance. A dance is a series of movements over time, and an Observable is a series of events over time. Upon startup, we blinked the lock LED red. This means we processed some "setColor" actions with a certain timing. The code is pretty transparent:
 
 ```js
   agent.on("start", () => {
@@ -82,9 +82,13 @@ One of my favorite metaphors for RxJS Observables is a dance. A dance is a serie
   );
 ```
 
-Starting from the middle, you have the most elegant way of emitting items over time that I know of. We `return` an Observable that is the concatenation (aka sequence) of various colors. The timings are not cumulative - they define a stages' timing with respect to the previous stage. The `concat` operator ensures they run one after the other. Now, when a function like this returns an Observable, we cause the emitted items to be processed back through the agent if we specify a `type` for the actions that enclose these payloads. The config object containing `{ type: "setColor" }` is what specifies that as the Startup Dance Observable emits color names, they should be turned into processed actions of type `setColor`.
+Starting from the middle, you have the most elegant way of emitting items over time that I know of.
 
-See? Easy peasy!
+We `return` an Observable that is the concatenation (aka sequence) of various colors, emitted after the specified number of milliseconds. How's that for readable? `after`, the setTimeout I always wanted, returns an Observable of its second argument (or its second argument's return value if provided a function), after the specified amount of time. Then the RxJS `concat` function specifies we want them one after another. The timings are not cumulative - they define a stages' timing with respect to the previous stage. 
+
+When a function passed to `agent.on` returns an Observable, we can cause the emitted items to be processed back through the agent if we specify a `type` for the actions that enclose these payloads. The config object containing `{ type: "setColor" }` is what specifies that as the Startup Dance Observable emits color names, they should be turned into processed actions of type `setColor`.
+
+See? Easy peasy! That's how we do the Startup Dance!
 
 # Unlocking With the Button
 TODO

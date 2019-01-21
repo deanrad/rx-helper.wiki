@@ -91,6 +91,9 @@ When a function passed to `agent.on` returns an Observable, we can cause the emi
 See? Easy peasy! That's how we do the Startup Dance!
 
 # Unlocking With the Button
+
+One of the mantras of Rx-Helper is that you should have an Observable of any outside input to your application, and a button press is one of these inputs.
+
 TODO
 
 # References

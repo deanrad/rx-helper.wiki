@@ -31,7 +31,7 @@ It is that that the instructions you write have to wait until they have the data
 
 Waiting, in code, necessitates that you jump through various hoops to bring the instructions (which exist in the here-and-now) and data (which exist in the future, once the API call returns, or the user clicks) into the same place. Or does it? If you're aware of the Problems of Promises - that they are not cancellable, lazy, or useful for streams of events, or the problems of `async/await` - that can allow network responses to crash your entire process, or that it can make your code very highly unparallelized if used in a loop, you'll welcome the changes you'll see shortly. 
 
-## Problem 2: The inputs and outputs of an app are lost in the details of the framework
+## An apps' inputs and outputs are lost in a sea of framework details
 
 Consider command line programs like `grep` where you basically consider the `stdout` to be a function of `stdin` and that's that. It's easy to know what the inputs and outputs of a program like that are.
 
@@ -40,6 +40,16 @@ Contrast that to a modern day NodeJS app. Where is the `stdin`? No single variab
 Consider front-end apps, similarly lacking in clarity as to what the inputs and outputs are. The inputs to your current DOM state might be a mixed bag of **route navigations**, **user click**s, and **API response**s. And the outputs include **DOM state**, **Analytics logging POSTs**, and **API calls** the app has put out on the wire.
 
 When a user reports your app not working, it's very challenging to find and assess these inputs in order to troubleshoot.
+
+## Hard. Testing Async Is
+
+> We can test our asynchronous RxJS code synchronously and deterministically by virtualizing time using the TestScheduler.
+
+This quote, from the RxJS [Marble Testing Wiki](https://github.com/ReactiveX/rxjs/blob/master/doc/marble-testing.md), should make a little 💡 go off in your head.
+
+> If time is represented by just a number, why couldn't we run tests instantaneously, if the correct timestamps are on the data points?
+
+Okay, maybe you didn't think *exactly* that, but you could have. Because computers can work with arrays of numbers nearly as easily as individual numbers, if time operations, like delaying something a second into the future could be simulated by a (possibly random) increment of a timestamp from, say `10,000,000` to `10,001,000`.
 
 # Solutions
 
@@ -90,6 +100,14 @@ on(/routeNav|addToCart/, ({ action }) => {
   return ajax.post('http://analytics', action.payload);
 }, {concurrency: 'serial'})
 ```
+
+## Solution 3 - Marble Testing
+
+While I don't yet have examples in this repo, using Observables, particularly the RxJS implementation, gives you a testing story that can do that.
+
+Because your inputs to a test can be inputs-over-time, and asserted outputs be values-over-time, you can test things like the growth of a bank account over time as interest compounds. One expected Observable of deposits should yield (literally!) one expected Observable of balances. The tested code is a reducer which adds deposits to the balance, and a daily interest-posting creditor. But all the testing code cares about is that Schedule A of deposits yields Schedule B of balances. It simplifies a great deal.
+
+Ben Lesh says the RxJS test suite runs *2500 asynchronous tests!* in under a second (emphasis mine). If you are already testing your code with such speedy results - without juggling dozens of mocks - then you don't need to consider looking at writing and testing functions of Observables. But in my opinion, once that kind of stuff is figured out for you, it's good to have it on your technological radar.
 
 # For More:
 

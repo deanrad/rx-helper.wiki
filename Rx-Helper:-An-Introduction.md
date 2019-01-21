@@ -103,9 +103,29 @@ on(/routeNav|addToCart/, ({ action }) => {
 
 ## Solution 3 - Marble Testing
 
-While I don't yet have examples in this repo, using Observables, particularly the RxJS implementation, gives you a testing story that can do that.
+While I don't yet have examples in this repo, using Observables, particularly the RxJS implementation, gives you a testing story that can structure your tests as assertions-over-time. The following tests the `throttleTime` function - whose behavior is to rate-limit a stream. The test runs *synchronously*, without the need to inject mocks, because it runs in the RxJS universe where time is abstracted away to just numbers.
 
-Because your inputs to a test can be inputs-over-time, and asserted outputs be values-over-time, you can test things like the growth of a bank account over time as interest compounds. One expected Observable of deposits should yield (literally!) one expected Observable of balances. The tested code is a reducer which adds deposits to the balance, and a daily interest-posting creditor. But all the testing code cares about is that Schedule A of deposits yields Schedule B of balances. It simplifies a great deal.
+```js
+import { scheduler } from 'testing';
+
+it('drop events when applying a throttle to a stream', () => {
+  scheduler.run(helpers => {
+    const { cold, expectObservable, expectSubscriptions } = helpers;
+    const e1 =  cold('-a--b--c---|');
+    const subs =     '^----------!';
+    const expected = '-a-----c---|';
+
+    const throttled = e1.pipe(
+        throttleTime(3, scheduler)
+    )
+
+    expectObservable(throttled).toBe(expected);
+    expectSubscriptions(e1.subscriptions).toBe(subs);
+  });
+});
+```
+
+Because your inputs to a test can be inputs-over-time, and asserted outputs be values-over-time, you can test things like the growth of a bank account over time as interest compounds. One expected Observable of deposits should yield (literally!) one expected Observable of balances. The tested code is a reducer which adds deposits to the balance, and a daily interest-posting creditor. But all the testing code cares about is that Schedule A of deposits yields Schedule B of balances. That's the power of abstraction.
 
 Ben Lesh says the RxJS test suite runs *2500 asynchronous tests!* in under a second (emphasis mine). If you are already testing your code with such speedy results - without juggling dozens of mocks - then you don't need to consider looking at writing and testing functions of Observables. But in my opinion, once that kind of stuff is figured out for you, it's good to have it on your technological radar.
 

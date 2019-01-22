@@ -92,9 +92,93 @@ See? Easy peasy! That's how we do the Startup Dance!
 
 # Unlocking With the Button
 
-One of the mantras of Rx-Helper is that you should have an Observable of any outside input to your application, and a button press is one of these inputs.
+One of the mantras of Rx-Helper is that you should have an Observable of any outside input to your application, and a button press is one of these inputs. Another mantra is that you needn't grow functions when you can use multiple functions for different purposes. Even though initializing buttons is done on startup, we create a separate `initButtons` event type, to which we respond by making each button down|up event get processed through the agent in an action of type `buttonEvent`:
 
-TODO
+```js
+  agent.on("initButtons", function buttonEventsAsObservable() {
+      return new Observable(notify => {
+        rpio.poll(buttonPin, pin => {
+          try {
+            /*
+             * Wait for a small period of time to avoid rapid changes which
+             * can't all be caught with the 1ms polling frequency.  If the
+             * pin is no longer down after the wait then ignore it.
+             */
+            rpio.msleep(20);
+            const state = rpio.read(pin);
+            notify.next({ pin, state });
+          } catch (ex) {
+            console.log("Button error: " + ex.message);
+            // notify.error(ex)
+          }
+        });
+        return () => rpio.close(buttonPin);
+      });
+    },
+    { type: "buttonEvent" }
+  );
+```
+
+Like before, the arguments to `agent.on()` are:
+
+1. When are we triggered
+1. What do we do
+1. How are the returned results treated?
+
+Here we specify that 
+
+1. Upon receiving an `initButtons` action
+1. We should create an Observable of all down or up events for the GPIO pin
+1. And process each in an action of type `buttonEvent`
+
+What goes on inside the middle part - let's look at a simplified version:
+
+```js
+function buttonEventsAsObservable() {
+  return new Observable(notify => {
+    rpio.poll(buttonPin, pin => {
+        const state = rpio.read(pin);
+        notify.next({ pin, state });
+    })
+    return () => rpio.close(buttonPin);
+  });
+}
+```
+
+Inside the callback to `rpio.poll`, we call the `next` method on the argument `notify` provided to the `new Observable` constructor, passing the pin and state that we want to notify of. We also return a function which closes the rpio pin - this function will be called by Rx-Helper for cleanup purposes, when the Observable is disposed of.
+
+Similar to promise-wrapping, the goal is to take some async code, potentially several layers deep, and enclose it inside a constructor (like `new Promise` or `new Observable`) that gives us a way to communicate outwards. Having our agent know only about an Observable of actions of type `buttonEvent` means we can substitute in a different Observable during testing. It means we can test out our logic by substituting a sequence of button presses that is manually coded (see the Startup Dance for how) until we figure out the correct code to emit button presses and releases without causing the process to SegFault!
+
+All that's left now to do is to respond to certain button presses with the unlocking logic.
+
+## Respond to `buttonEvent`
+
+```js
+  agent.on("buttonEvent", ({ action }) => {
+      const { pin, status } = action.payload;
+      if (!status && pin === buttonPin) {
+        return empty();
+      }
+      return concat(
+        after(0, "off"),
+        after(200, "green"),
+        after(2500, "off"),
+        after(200, "red")
+      );
+    },
+    { concurrency: "mute", type: "setColor" }
+  );
+```
+
+We configure the agent to respond to `buttonEvent` event types by emitting actions of type `setColor`.
+But in the case that the event is not `status: true` or the pin of the button, we return an `empty` Observable. The `empty` Observable completes right away, therefore creating no `setColor` actions. In the more interesting case, however, we create a dance of blinking like the Startup Dance, but which we use to indicate that a) we unlocked, and b) to revert to being locked shortly afterwards.
+
+This is just like the buzzer system I had growing up, crossed with the current fob-based system they have at my kids' day care. It's a quite reasonable facsimilie of a real system! But could it be more real?
+
+# Real locking?
+It's fine to blink an LED, but how would this change if we were to extend this to an IOT device that actually locked and unlocked along with the LED changes?
+
+That's the beauty of this architecture, as prescribed by the Antares Protocol. You can rename events, and simple Find-And-Replace may turn events like `setColor: red` to `lockDoor: true`, and you can set up renderers for `lockDoor: true` which emit notifications of type `setColor: red`, and `servoActivate: lock`, for example. It's easy to add a 2nd consequence to an action type by simply creating another handler function. This type of architecture scales really well as requirements evolve, and sophistication is added. Trust the protocol!
 
 # References
 

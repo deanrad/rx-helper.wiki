@@ -175,6 +175,10 @@ But in the case that the event is not `status: true` or the pin of the button, w
 
 This is just like the buzzer system I had growing up, crossed with the current fob-based system they have at my kids' day care. It's a quite reasonable facsimilie of a real system! But could it be more real?
 
+Thus, the logs look just as we saw in the video:
+
+![Log](http://www.deanius.com/Rx-Helper-IOT-log.png)
+
 # Real locking?
 It's fine to blink an LED, but how would this change if we were to extend this to an IOT device that actually locked and unlocked along with the LED changes?
 
@@ -182,7 +186,8 @@ That's the beauty of this architecture, as prescribed by the Antares Protocol. Y
 
 # References
 
-- `after` operator (the setTimeout you've always wanted)
+- `after` operator (the setTimeout you've always wanted) [Test Suite](https://github.com/deanius/rx-helper/blob/6978aaecc21a5eb6c64ce9df520b60ac5a026db7/test/rx-helper.test.ts#L886)
+- Rx-Helper [README](https://github.com/deanius/rx-helper)
 
 
 # The Code

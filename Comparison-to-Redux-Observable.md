@@ -57,7 +57,7 @@ const reports = action$ =>
               count: count + 1          //   that increments
            }), {count: 0})
 
-module exports = { accidents, reports }
+export default { accidents, reports }
 
 // kicked off with store.dispatch({ type: 'start' })
 ```
@@ -87,6 +87,9 @@ agent.on(/start|accident/, () => {        // Upon an accident *or* the start of 
 }
 
 // kicked off via agent.process({ type: 'start' })
+
+// If you want the actions to go through a store as well:
+agent.addFilter(({ action }) => store.dispatch(action))
 ```
 
 

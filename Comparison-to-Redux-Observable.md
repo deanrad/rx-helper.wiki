@@ -15,7 +15,7 @@ RxHelper was born after many great conversations with folks in the Redux-Observa
 
 ### Vocabulary Differences
 
-Naming is hard. But RxHelper has intentional naming that deviates. Open an Issue or PR if you think a different set of vocabulary might work. I think something like this may work very well by internationalizing some of these terms into different languages. Source code legibility/comprehensibility benefits from code being written in the RxHelper style (..or so says the biased author of the library :) )
+Naming is hard. But RxHelper has intentional naming that deviates from vanilla RxJS. This is either a big help to you, or this library's biggest shortcoming! Open an Issue or PR if you think a different set of vocabulary might work. I think something like this may work very well by internationalizing some of these terms into different languages. Source code legibility/comprehensibility benefits from code being written in a style that makes the most sense for your domain.
 
 - `store.dispatch` ⟺ `agent.process`
 - Actions ⟺ Events
@@ -26,5 +26,68 @@ Naming is hard. But RxHelper has intentional naming that deviates. Open an Issue
 - `switchMap` ⟺ `cutoff`
 - `concatMap` ⟺ `serial`
 - `exhaustMap` ⟺ `mute`
+
+### Full Example
+
+The [Days Without Accident](https://github.com/deanius/rx-helper/wiki/Case-Study:-Days-Without-Accident) example, coded as a Redux Observable set of epics:
+
+```js
+// rootEpic.js
+const accidents = action$ =>
+   action$
+     .ofType('start')                 // Kicked off just once
+     .mergeMap(() =>                       // unpack the events returned
+       interval(1000*60*60*24)                 // Every day
+         .delay(1000*60*60*12).                // at midday
+         .filter(() => Math.random() < 0.01)   // if we're unlucky
+         .map(() => ({                         // create the accident info
+             date: new Date(),
+             severity: Math.random().toString(7)[2]
+         }))
+        .map(payload => ({ type: 'accident', payload }))
+
+
+const reports = action$ =>
+   action$
+     .filter({ type } => /start|accident/.match(type))                 // Kicked off on start, or every accident
+     .switchMap(() =>                   // Restarting each new accident, and unpacking events
+        interval(1000*60*60*24)         // Every day at the beginning of the day
+           .scan(({count}) => ({        // Create a {date, count} Object
+              date: new Date(),         //   with today's date
+              count: count + 1          //   that increments
+           }), {count: 0})
+
+module exports = { accidents, reports }
+
+// kicked off with store.dispatch({ type: 'start' })
+```
+
+And the same, as RxHelper code. Note a higher signal/noise, and the prominence that `cutoff` mode is being used, vs the `switchMap` operator, embedded in the call chain or pipe:
+
+```js
+agent.on('start', () => {
+    return interval(1000*60*60*24)  // Every day at the beginning of the day
+       .scan(({count}) => ({        // Create a {date, count} Object
+           date: new Date(),        //   with today's date
+           count: count + 1         //   that increments
+       }), {count: 0})              //   starting at zero
+}, {
+    type: 'dailyReport'     // Add it to the Action Stream as type: 'dailyReport'
+}
+
+agent.on(/start|accident/, () => {        // Upon an accident *or* the start of the app
+    return interval(1000*60*60*24)
+       .scan(({count}) => ({
+           date: new Date(),
+           count: count + 1
+       }), {count: 0})
+}, {
+    type: 'dailyReport',
+    concurrency: 'cutoff'           // Replace the last counter, starting a new one
+}
+
+// kicked off via agent.process({ type: 'start' })
+```
+
 
 

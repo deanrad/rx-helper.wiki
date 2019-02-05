@@ -66,24 +66,26 @@ And the same, as RxHelper code. Note a higher signal/noise, and the prominence t
 
 ```js
 agent.on('start', () => {
-    return interval(1000*60*60*24)  // Every day at the beginning of the day
-       .scan(({count}) => ({        // Create a {date, count} Object
-           date: new Date(),        //   with today's date
-           count: count + 1         //   that increments
-       }), {count: 0})              //   starting at zero
+    return interval(1000*60*60*24)           // Every day
+       .delay(1000*60*60*12).                // at midday
+       .filter(() => Math.random() < 0.01)   // if we're unlucky
+       .map(() => ({                         // create the accident info
+           date: new Date(),
+           severity: Math.random().toString(7)[2]
+       }))
 }, {
-    type: 'dailyReport'     // Add it to the Action Stream as type: 'dailyReport'
-}
+  type: 'accident'                           // And add it to the Action Stream as type: 'accident'
+})
 
 agent.on(/start|accident/, () => {        // Upon an accident *or* the start of the app
     return interval(1000*60*60*24)
-       .scan(({count}) => ({
-           date: new Date(),
-           count: count + 1
-       }), {count: 0})
+       .scan(({count}) => ({             // Create a {date, count} Object
+           date: new Date(),             //   with today's date
+           count: count + 1              //   that increments
+       }), {count: 0})                   //   starting at zero
 }, {
     type: 'dailyReport',
-    concurrency: 'cutoff'           // Replace the last counter, starting a new one
+    concurrency: 'cutoff'                // Replace the last counter, starting a new one (switchMap)
 }
 
 // kicked off via agent.process({ type: 'start' })

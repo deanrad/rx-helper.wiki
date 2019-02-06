@@ -1,6 +1,8 @@
 # Case Study: A Download Manager
 
-Let's say that in a front-end app, a user can download any of several files that they see in a list. However, you want to program it so that they download only one at a time in a queue. A simple enough scenario, but like anything, tricky if you don't have the right tools. Here's a screen capture, showing how the network requests only occur once the previous download is done.
+Let's say that in a front-end app, a user can download any of several files that they see in a list, placing them into the browser's Local Storage.
+
+However, you want to program it so that they download only one at a time in a queue. A simple enough scenario, but like anything, tricky if you don't have the right tools. Here's a screen capture, showing how the network requests only occur once the previous download is done, and how Local Storage saves items as they arrive, after a forced delay for demo purposes:
 
 ***
 

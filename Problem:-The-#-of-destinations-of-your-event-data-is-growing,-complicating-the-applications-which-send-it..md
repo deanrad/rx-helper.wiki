@@ -53,7 +53,7 @@ agent.on(/review.*/,
 
 In fact, the second handler above invokes `sendGoogleAnalytics` for both `review/change` and `review/submit` events, due to it using a Regex matcher. It's cool that RxHelper gives you this flexibility in routing events.
 
-Meanwhile, you can add as many of these handlers as you need, in any declared order in the source code, and you will not have unintended cross-interactions - errors in one can not prevent another from running - their damage is limited to shutting down their own handler. Even the code that calls `agent.process` is not affected by these errors, by default. RxHelper makes these guarantees, and has them covered in tests so you can rely upon them.
+Meanwhile, you can add as many of these handlers as you need, in any declared order in the source code, and you will not have unintended cross-interactions - errors in one can not prevent another from running - their damage is limited to terminating their own handler. Even the code that calls `agent.process` is not affected by these errors, unless it opts in to see them, as shown 2 sections below. RxHelper makes these guarantees, and has them covered in tests so you can rely upon them.
 
 ## Concurrency?
 
@@ -74,14 +74,14 @@ The default, `parallel`, is just to fire whenever told, not trying to limit or d
 
 ## But Did It Work?
 
-We have some success! We've decoupled the form from the consumers of its data, allowing the form to stay simpler, even if we add new handlers via `agent.on`. And we decoupled the "operational parameters", the **HOW**, from the business logic, the **WHAT**. But now we feel like we're just firing events into the void - how can we know when the GA event actually completed (and attach an appropriate handler for it if it didn't)? 
+Yes, we have success! We've decoupled the form from the consumers of its data, allowing the form to stay simple, even if we add new handlers via `agent.on`. And we decoupled the "operational parameters", the **HOW**, from the business logic, the **WHAT**. But now we feel like we're just firing events into the void - how can we know when the GA event actually completed (and attach an appropriate handler for it if it didn't)? 
 
 The answer is that `agent.process(event)` returns an object, which has a `completed` field, and every named hander given to `agent.on` appears as properties under it. As shown here:
 
 ```js
 // <form onChange="publishFormChange" ... />
 
-const handleGAError = e => console.error(e) /* for demo purposes only */
+function handleGAError(e) { console.error(e) /* for demo purposes only */ }
 
 function publishFormChange() {
   let formValues =  // get values
@@ -90,16 +90,19 @@ function publishFormChange() {
 }  
 ```
 
-Every handler given to `agent.on` gets a field under `result.completed`, including `GA`. And `result.completed` is a Promise for all the handlers that registered (aka subscribed) to that type of action to have finished. They are defined with [Object.defineProperty](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty), and do no work unless you register callbacks upon them, they're just there if you need them. Thank you, helpful friendly agent~
+Every handler given to `agent.on` gets a field under `result.completed`, including `GA`. And `result.completed` is a Promise for all the handlers that registered (aka subscribed) to that type of action to have finished. They are defined with [Object.defineProperty](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty), and do no work unless you register callbacks upon them, they're just there if you need them. Thank you, helpful friendly agent 👩🏻‍💻!
 
 For more, see [the code documentation](https://deanius.github.io/antares/docs/).
 
 # Summary
-The challenge is to use software development patterns that allow for change in the directions you are likely to go, without adding a great deal of complexity, or introducing coupling (meaning: _unintended interactions or consequences_). Being the culmination of several years working with PubSub systems, Observables, and web apps going back to Web 1.0, RxHelper has what it takes to scale an application, and keep it decoupled for iterations and iterations. 
+The challenge is to use software development patterns that allow for change in the directions you are likely to go, without adding a great deal of complexity, or introducing coupling between modules that slow you down. As the culmination of several years of knowledge derived from working with PubSub systems, Observables, and web apps going back to Web 1.0, RxHelper has what it takes to scale an application, and keep it decoupled for iterations to come. While noone can predict the future, the use of SOLID principles stands the test of time.
 
-While its is shown in a client-side context, it can provide similar decoupling and clarity on the server-side with a few additional tweaks. Can RxHelper help you? Try it out, and leave some feedback!
+Can RxHelper help you? Try it out, and leave some feedback!
 
 _- Dean_
+
+### Footnote
+While its is shown in a client-side context, RxHelper can provide similar decoupling and clarity on the server-side with a few additional tweaks. 
 
 ### Appendix 1 - the Completed object vs. Other Techniques
 While this post illustrates the use of `result.completed` to access to the results of potentially async handlers attached via `agent.on`, it is not the only option. In particular, these handlers, often referred to as "renderers", can be set up to emit their own events. So if we gave the agent a `{ type: 'ga/success' }` event as a result of running `sendGoogleAnalytics`, then either of the following would work as well:

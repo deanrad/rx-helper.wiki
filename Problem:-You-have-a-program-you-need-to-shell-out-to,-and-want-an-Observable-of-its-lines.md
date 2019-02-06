@@ -1,6 +1,6 @@
 # Get an Observable of another Process' Output lines
 
-Because of UNIX, as long as you can consume another process' stdout, you can effectively use process-spawning as a means to parallelize your application.
+Because of UNIX, as long as you can consume another process' stdout, you can effectively use process-spawning as a means to do inter-language interop, or to parallelize your application.
 
 The following will work in Node to:
 

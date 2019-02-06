@@ -71,13 +71,9 @@ Meanwhile, you can add as many of these handlers as you need, in any declared or
 Did you know that browsers have a limited # of connections allowed they can use at a time? Ask me how I found out when some of my Google Analytics events got dropped due to event-firing happening too often 😅! App behaviors like this are usually implicitly defined in applications, and hard to change. But RxHelper gives you 4 concurrency modes you can plug in trivially. For example, to ensure that Google Analytics traffic buffers up on a queue so that it uses only one connection, just add a config object with a different `concurrency` option than the default. We also add a name attribute whose purpose will become clear soon.
 
 ```js
-agent.on(
-  /review.*/,
-  ({ action }) => {
-    sendGoogleAnalytics(action.payload);
-  },
-  { concurrency: "serial", name: "GA" }
-);
+agent.on(/review.*/,
+    ({ action }) => {  sendGoogleAnalytics(action.payload) },
+    { concurrency: 'serial', name: 'GA' })
 ```
 
 Other modes exist to cover the cases when we:

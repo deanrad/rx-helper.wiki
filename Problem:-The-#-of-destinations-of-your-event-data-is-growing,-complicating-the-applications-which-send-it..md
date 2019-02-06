@@ -40,8 +40,8 @@ Let's say we have an instance of `agent` from the `rx-helper` library. This agen
 
 <script>
   function publishFormChange() {
-    let formValues = agent.process({
-      // get values
+    let formValues = {}; // get real values
+    agent.process({
       type: "review/change",
       payload: formValues
     });

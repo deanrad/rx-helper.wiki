@@ -8,7 +8,9 @@ A colleague of mine, who was getting started with some really cool JavaScript st
 Then console.log debugging came into play, and the typical smattering of `console.log` throughout occurred (you do remember to remove those, or have a linting rule reminding you to do so, right?).
 
 # The task
-At a high-level, and good enough for us to understand, the basic essence of the issue was to read lines from a log file, look for interesting ones, and log those interesting ones to a new file.
+At a high-level, and good enough for us to understand, the basic essence of the issue was to read lines from a log file, look for interesting ones, and log those interesting ones to a new file. 
+
+We want to do this in a way that allows for easy expression of sync or async parts of the chain, while using the same async-handling style throughout, rather than part callbacks, part `Promise`s, part `await`, part generators, etc.. We'll use the Rx-Helper to create a clean model of our app's events and consequences.
 
 # Rx Helper and a Model of Your App
 Rx Helper guides you toward modeling your application into named events, connected by a field called `type`, triggered upon matches of that field, and returning RxJS Observables. Our Event Model could be:

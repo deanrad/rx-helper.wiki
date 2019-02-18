@@ -1,4 +1,4 @@
-**Edit:** _The [REPL](https://repl.it/@deanius/RxHelperCrushesCallbacks) for this article is up at repl.it_
+**Edit:** _The [REPL](https://repl.it/@deanius/RxHelperCrushesCallbacks) for this article is up at repl.it_, and [this commit](https://github.com/deanius/rx-helper/commit/6fad9e29545145b7d00a1b8fe0a83981337865f6) contains more specifics.
 
 # Simplifying chains of async callbacks with Rx-Helper
 

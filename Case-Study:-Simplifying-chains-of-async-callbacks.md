@@ -25,7 +25,7 @@ Also, we want our app to *do* stuff, so in addition to our Event Model, we have 
 
 
 ## See it in Action
-![Animation](http://www.deanius.com/RxHelperCrushesCallbacks.gif)
+![Animation](https://s3.amazonaws.com/www.deanius.com/RxHelperCrushesCallbacks.gif)
 
 ## Rx-Helper and CrossCutting Concerns
 Remember we often need to add `console.log` statements throughout the code?
@@ -83,6 +83,8 @@ The Arguments for agent.on are:
 
 We run upon an action of type `load`, and we return the Observable returned by `notifyOfFileContents`. That is so cool. No Promises, no async/await, just an item representing the processing we should do upon `load`. The last argument lets us wrap our file contents in an action of type `logLines`, and ensures that the handler for that type runs. 
 
-## Finally..
+## Finally
+
+What Rx Helper helps you do is use two great concepts: events, and Observables, to orchestrate chains of functionality, linked by names of your choosing. It allows you to easily add in cross-cutting concerns like persistence, authentication, validation, and as we saw, logging through the use of `filter`s. And it can keep your code from proliferating different ways to handle async. This can keep code reviews shorter, and help with the overall intelligibility of your codebase. Code is maintained far more than it is written, so a unified way of handling async, rather than a combination of all possible techniques will be in the interest of any team wanting to move quickly and accurately.
 
 

@@ -64,8 +64,8 @@ The Arguments for agent.on are:
    - A handler function returning an Observable-wrapped consequence
    - A config argument indicating what event type our Observable's output gets wrapped in
 
-In our case, we're not emitting anything after writing the `goodLines`, so we omit the final argument.
-For the first argument we simply trigger on an event of type `goodLines`.
+For the first argument we simply trigger on an event of type `goodLines`. In our case, we're not emitting anything after writing the `goodLines`, so we omit the final argument.
+
 
 In the middle argument, the handler, we see a call to fs.writeFile, in whose callback we call either the `notify.error` or `notify.complete` method. This takes place in the call to `new Observable`, which wraps our behavior in the type Rx-Helper likes to receive-  that of an Observable. We could return a Promise, in this simple example, and it would work the same, but it's a better practice to simply use Observables which notify of progress, success, and error conditions in a standard way, and are cancelable. Observables compose better than Promises.
 

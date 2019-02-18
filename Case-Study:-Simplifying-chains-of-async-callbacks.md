@@ -40,7 +40,49 @@ And conveniently, we can turn all the logging off in one place too, or make it d
 
 ## Rx-Helper Fixes Callback Hell
 
-The code shows two ways:
+The code shows two ways to eliminate callbacks, both of which come from the RxJS Observable library itself. The first I'll explain, the handler for `goodLines`, explicitly wraps an async callback in an Observable, and is comparable to returning a Promise. The second is to use the `bindNodeCallback` function from RxJS, which is comparable to using `promisify` to automatically wrap a function like `fs.writeFile` that follows Node Callback conventions.
 
+
+The long way: 
+
+```js
+  agent.on("goodLines", ({ action }) => {
+    const lines = action.payload
+
+    // This is effectively what bindNodeCallback did for us for the case of fs.readFile
+    return new Observable(notify => {
+      fs.writeFile(FILE_PATH + ".out", lines.join("\n").toUpperCase(), "UTF8", err => {
+        // tell the agent our outcome
+        err ? notify.error(err) : notify.complete()
+      })
+    })
+  })
+```
+
+In the middle we see a call to fs.writeFile, in whose callback we call either the `notify.error` or `notify.complete` method. This takes place in the call to `new Observable`, which wraps our behavior in the type Rx-Helper likes to receive-  that of an Observable. We could return a Promise, in this simple example, and it would work the same, but it's a better practice to simply use Observables which notify of progress, success, and error conditions in a standard way, and are cancelable. Observables compose better than Promises.
+
+However, we don't need to write that bridge to Observables from callbacks ourselves. The code grows even cleaner if we use `bindNodeCallback` - a higher-order function that takes creates an Observable-returning function from a callback-accepting function. For the handler of type `load`:
+
+```js
+const fs = require("fs")
+const notifyOfFileContents = bindNodeCallback(fs.readFile)
+
+agent.on(
+  "load",
+  ({ action: { payload } }) => notifyOfFileContents(payload, "UTF8"),
+  { type: "logLines" })
+```
+
+
+The Arguments for agent.on are:
+
+   - A condition for when we run (string, regex, or boolean-returning function)
+   - A handler function returning an Observable-wrapped consequence
+   - A config argument indicating what event type our Observable's output gets wrapped in
+
+
+We run upon an action of type `load`, and we return the Observable returned by `notifyOfFileContents`. That is so cool. No Promises, no async/await, just an item representing the processing we should do upon `load`. The last argument lets us wrap our file contents in an action of type `logLines`, and ensures that the handler for that type runs. 
+
+## Finally..
 
 

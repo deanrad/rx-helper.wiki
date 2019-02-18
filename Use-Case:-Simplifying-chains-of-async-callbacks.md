@@ -1,0 +1,1 @@
+![](http://www.deanius.com/RxHelperCrushesCallbacks.gif)

@@ -91,4 +91,4 @@ What Rx Helper helps you do is use two great concepts: events, and Observables, 
 
 - An online REPL for this code: [REPL.it](https://repl.it/@deanius/RxHelperCrushesCallbacks)
 - See this code running [in a GIF](https://s3.amazonaws.com/www.deanius.com/RxHelperCrushesCallbacks.gif)
-
+- [A commit](https://github.com/deanius/rx-helper/commit/6fad9e29545145b7d00a1b8fe0a83981337865f6)  containing this code, plus a test case verifying its behavior with a combination of Jest and a custom test runner.

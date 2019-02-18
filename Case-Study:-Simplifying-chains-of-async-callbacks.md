@@ -23,10 +23,6 @@ Also, we want our app to *do* stuff, so in addition to our Event Model, we have 
 * `logLines` - No side-effects. A sync handler will return an event of type `goodLines` containing the "interesting" lines in its payload.
 * `goodLines` - When we see `goodLines`, we should write a file (name ending in `.out`)
 
-
-## See it in Action
-![Animation](https://s3.amazonaws.com/www.deanius.com/RxHelperCrushesCallbacks.gif)
-
 ## Rx-Helper and CrossCutting Concerns
 Remember we often need to add `console.log` statements throughout the code?
 

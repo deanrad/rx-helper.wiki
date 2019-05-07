@@ -97,7 +97,7 @@ agent.on(/start|accident/, () => {        // Upon an accident *or* the start of 
 Now that is some clean code! If we want to see every event in a log, that's what a filter is for:
 
 ```js
-agent.addFilter(({ action }) => console.log(action))
+agent.filter(() => true, ({ action }) => console.log(action))
 ```
 
 And now you can plainly see all of our accident-reporting logic, and you're ready to bind it to a view layer.

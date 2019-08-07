@@ -68,7 +68,7 @@ let download$ = fromEvent(document, 'click', '.downloadable')
 
 Real enough for ya? But you just proved a point about the power of Observables. Whether simulated or real, a single variable `download$` now contains a series of requests to download files over time. Once we have it, where the events came from becomes unimportant! If it's not in the payload, it wasn't deemed to matter. But what's more significant is what's not there...
 
-Notice how we have no `async`/`await` logic. Issues like which Node Version, or generators vs. Promises *just aren't a thing*. We simply have a variable that represents *'Download requests over time'*. This variable will soon be "mapped" onto some AJAX requests so that we can get their results. But let's not get too far ahead of ourselves..
+Notice how we have no `async`/`await` logic. We simply have a variable that represents *'Download requests over time'*. This variable will soon be "handled" in a way that creates AJAX requests so that we can get their results, and configure any queueing or other timing variations. But let's not get too far ahead of ourselves..
 
 ## Every Action Has Consequences
 
@@ -96,7 +96,7 @@ It reads:
 
 > Tell the Agent that when a `download/complete` event occurs, to pluck the fields we need from it and write to `localStorage` and the console. Then tell the agent to use `result$` as a source of events.
 
-Now that is *simple*! The `on` handler takes us back to the simplicity of JQuery. Our event names (the `type` field) are our own, not a framework's. And this code can more-or-less  work in browsers or NodeJS, if we use a server `localStorage` implementation, or simply change that line to do something more server-like.
+Now that is *simple*! The `on` handler takes us back to the simplicity of JQuery. Our event names (the `type` field) are our own, not a framework's. And this code will work in browsers or NodeJS, if we use a server `localStorage` implementation, or simply change that line to do something more server-like.
 
 ## Handle It!
 

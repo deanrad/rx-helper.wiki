@@ -64,7 +64,7 @@ const testKeys  = [
 Lastly, we show all events in the console, and subscribe to these test keystrokes for testing, spacing them out over time:
 
 ```js
- agent.filter(() => true, ({ event }) => console.log(event.payload || "/"))
+ agent.filter(true, ({ event }) => console.log(event.payload || "/"))
 
  agent.subscribe(zip(interval(keyInterval), from(testKeys), (_, k) => k), {type: 'key'})
  null

@@ -12,7 +12,7 @@ It may be sufficient to encode an HTTP request like `/api/users?q=bob` as:
 } // FSA representation of /api/users?q=bob
 ```
 
-But you'd quickly run into trouble. When rendering that response, how does the server know which `response` object to use? In a vanilla Express application, this was easy, so how would you pick an action off an action stream, and still have access to its response object? The answer lies in the `context` field of an Action Stream Item.
+But you'd quickly run into trouble. When rendering that response, how does the server know which `response` object to use? In a vanilla Express application, this was easy, so how would you pick an event off an event stream, and still have access to its response object? The answer lies in the `context` field of an Action Stream Item.
 
 The heart of a vanilla [express](https://expressjs.com/) application would look like:
 
@@ -26,7 +26,7 @@ app.get("*", function(request, response) {
 In other case studies with Rx-Helper, we saw code that creates an FSA, populates it, and hands it off to `agent.process`, like this:
 
 ```js
-agent.process(action)
+agent.process(event)
 ```
 
 But now, let's include a little more context, as we give the agent its item to process:
@@ -34,18 +34,18 @@ But now, let's include a little more context, as we give the agent its item to p
 ```js
 app.get("*", function(request, response) {
   const type = "http/" + req.method.toLowerCase()
-  const action = { type, payload }
+  const event = { type, payload }
 
   // Provide the response object in the 2nd parameter 'context'
-  agent.process(action, { response })
+  agent.process(event, { response })
 })
 ```
 As before, we populate a Flux Standard Action object with whatever fields we care about from the request. 
-Then we pass it, and an object with a single field "response", containing the Express `response`. Finally, in a renderer, which you'll recall is a function responsible for fulfilling an FSA, we'll be able to ask for the action AND the context:
+Then we pass it, and an object with a single field "response", containing the Express `response`. Finally, in a renderer, which you'll recall is a function responsible for fulfilling an FSA, we'll be able to ask for the event AND the context:
 
 ```js
-agent.on("http/get", ({ action, context }) => {
-  const { query, path } = action.payload
+agent.on("http/get", ({ event, context }) => {
+  const { query, path } = event.payload
 
   // Get our response object from the context
   const { response } = context
@@ -59,7 +59,7 @@ agent.on("http/get", ({ action, context }) => {
 
 You may wonder what this buys us, this separation of the request definition and the response fulfillment.
 
-The main benefit comes from the fact that now there is a single object, the action stream, representing ALL requests that come into the website. You can now use all the querying tools that RxJS provides for Observables in order to do things like rate-limiting that weren't feasible to do with conventional express code. Questions that involve the correlation *between* requests like these become easier to answer:
+The main benefit comes from the fact that now there is a single object, the event stream, representing ALL requests that come into the website. You can now use all the querying tools that RxJS provides for Observables in order to do things like rate-limiting that weren't feasible to do with conventional express code. Questions that involve the correlation *between* requests like these become easier to answer:
 
 - What requests were also being processed during this one?
 - Can we rate-limit by country?

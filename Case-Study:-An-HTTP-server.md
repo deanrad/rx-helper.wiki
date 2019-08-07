@@ -12,9 +12,11 @@ It may be sufficient to encode an HTTP request like `/api/users?q=bob` as:
 } // FSA representation of /api/users?q=bob
 ```
 
-But you'd quickly run into trouble. When rendering that response, how does the server know which `response` object to use? In a vanilla Express application, this was easy, so how would you pick an event off an event stream, and still have access to its response object? The answer lies in the `context` field of an Action Stream Item.
+But you'd quickly run into trouble. When rendering that response, how does the server know which `response` object to call `res.write` on? How do we give the correct, live `response` object to the Handler that is receiving the event object?
 
-The heart of a vanilla [express](https://expressjs.com/) application would look like:
+The answer lies in the `context` parameter you can give when processing or trigger-ing an event:
+
+A vanilla [express](https://expressjs.com/) application would look like:
 
 ```js
 app.get("*", function(request, response) {

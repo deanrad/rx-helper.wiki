@@ -98,9 +98,9 @@ It reads:
 
 Now that is *simple*! The `on` handler takes us back to the simplicity of JQuery. Our event names (the `type` field) are our own, not a framework's. And this code can more-or-less  work in browsers or NodeJS, if we use a server `localStorage` implementation, or simply change that line to do something more server-like.
 
-## Render Me Pretty!
+## Handle It!
 
-The function in the middle is called a *renderer*. It's like an event handler; its job is to "render consequences", which means to cause changes that can't be taken back. The term is borrowed from DOM programming (the React `render` method, specifically), where if you show a user a price, or message by putting it in their DOM, you are on the hook for whatever consequences may come of it. Rx Helper will have you place anything with consequences in a renderer function. Note that the action is part of a larger object - and thus you obtain it with ES6 destructuring using curly braces `({ action })`.
+The function in the middle is called a *Handler*. It's where you'll write the code to be run upon a new occurrence of the event. Rx-Helper will have you place anything with consequences in a Handler function attached via `on`, or `filter`.
 
 ## Comparing Fujis To Honeycrisps
 
@@ -141,11 +141,11 @@ agent.on('download/start', ({ action }) => {
 agent.subscribe(download$)
 ```
 
-Let's unpack this, shall we? We're telling our friendly helper Agent to render some consequences each time we see a `download/start` event; the consequence will be putting the AJAX request out on the wire.
+Let's unpack this, shall we? We're telling our friendly helper Agent to create an Ajax request each time we see a `download/start` event; the consequence will be putting the AJAX request out on the wire.
 
 The `filename` we're downloading is in the event payload, and we'll use it in a url like `download.php?file=January.csv`. The `ajax` method comes from RxJS, and we call it with our `url`, giving us a return value, that is an object with a `response` property. We `map` this object to an event object containing the filename and the bytes that came back, and tell the agent we want it to process these results, serially (explained shortly).
 
-Finally our agent is made aware of the `download$` requests, in the call to `agent.subscribe`. Internally, the `agent` calls `subscribe` on its argument to get the ball rolling, which is what allows the renderers to fire.
+Finally our agent is made aware of the `download$` requests, in the call to `agent.subscribe`. Internally, the `agent` calls `subscribe` on its argument to get the ball rolling, which is what allows the handlers to fire.
 Cool, eh? It may be strange stuff the first time you see it, but it's ultimately just a 3 step process.
 
 ### It's All In The Timing
@@ -168,7 +168,7 @@ result$.tap(action => {
  
 ```
 
-Here we are creating an *Observable chain* as we call `concatMap` on `download$`, followed by `tap` on `result$`. The download requests are the boulder, the AJAX is the first tin can, and the storage is the second. It all gets rolling when you call `subscribe` just once.
+Here we are creating an *Observable chain* as we call `concatMap` on `download$`, followed by `tap` on `result$`. It all gets rolling when you call `subscribe` just once.
 
 `concatMap` is how you specify `serial` in raw RxJS, and it's there on line 1. The act of returning the Observable is the same in the Rx Helper and raw Rx version, but while the goal in raw RxJS is to create a single chain and call `subscribe` once, the goal in RxHelper is to create isolated renderers, and call subscribe multiple times implicitly, usually via `processResults: true` in the config argument.
 

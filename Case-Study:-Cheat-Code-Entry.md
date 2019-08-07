@@ -7,18 +7,18 @@ Given that we have two buttons, A and B, we want to print a message if a “secr
 
 ## The Rx-Helper Way
 
-The primary logic is in this Handler, which returns an Observable of actions of `type: 'won'`, corresponding to successful completions of the cheat code sequence in a short enough amount of time:
+The primary logic is in this Handler, which returns an Observable of events of `type: 'won'`, corresponding to successful completions of the cheat code sequence in a short enough amount of time:
 
 ```js
-agent.on(({action: {payload: key}}) => (key==="A"), 
+agent.on(({event: {payload: key}}) => (key==="A"), 
     seeIfNext5AreCorrectAndFastEnough,
     { processResults: true }
 )
  
- function seeIfNext5AreCorrectAndFastEnough({ action: { payload: key } }) {
+ function seeIfNext5AreCorrectAndFastEnough({ event: { payload: key } }) {
    const startedAt = new Date().getTime()
    // Get the next 5 non-empty as [{value, timestamp}]
-   const next5Key$ = agent.actionsOfType('key').pipe(
+   const next5Key$ = agent.getAllEvents('key').pipe(
        map(a => a.payload),
        filter(Boolean),
        take(5),
@@ -64,7 +64,7 @@ const testKeys  = [
 Lastly, we show all events in the console, and subscribe to these test keystrokes for testing, spacing them out over time:
 
 ```js
- agent.filter(() => true, ({ action }) => console.log(action.payload || "/"))
+ agent.filter(() => true, ({ event }) => console.log(event.payload || "/"))
 
  agent.subscribe(zip(interval(keyInterval), from(testKeys), (_, k) => k), {type: 'key'})
  null

@@ -7,7 +7,7 @@ Given that we have two buttons, A and B, we want to print a message if a “secr
 
 ## The Rx-Helper Way
 
-The primary logic is in this renderer, which returns an Observable of actions of `type: 'won'`, corresponding to successful completions of the cheat code sequence in a short enough amount of time:
+The primary logic is in this Handler, which returns an Observable of actions of `type: 'won'`, corresponding to successful completions of the cheat code sequence in a short enough amount of time:
 
 ```js
 agent.on(({action: {payload: key}}) => (key==="A"), 

@@ -16,12 +16,12 @@ We want to do this in a way that allows for easy expression of sync or async par
 Rx Helper guides you toward modeling your application into named events, connected by a field called `type`, triggered upon matches of that field, and returning RxJS Observables. Our Event Model could be:
 
 * `load` - we must load a file of some name, to split it into lines
-* `logLines` - we will be provided our lines in an action of type `logLines`
-* `goodLines` - the interesting lines will come in an action of type `goodLines`
+* `logLines` - we will be provided our lines in an event of type `logLines`
+* `goodLines` - the interesting lines will come in an event of type `goodLines`
 
 Also, we want our app to *do* stuff, so in addition to our Event Model, we have a Consequence Model, explaining what "side-effects" are triggered upon our event.
 
-* `load` - When we see `load`, we should open the filename in our `payload`, and read it through, to create a `logLines` action.
+* `load` - When we see `load`, we should open the filename in our `payload`, and read it through, to create a `logLines` event.
 * `logLines` - No side-effects. A sync handler will return an event of type `goodLines` containing the "interesting" lines in its payload.
 * `goodLines` - When we see `goodLines`, we should write a file (name ending in `.out`)
 
@@ -31,7 +31,7 @@ Remember we often need to add `console.log` statements throughout the code?
 Once we've broken our app down into events, each event processed through the agent, we can add logging for every event in the single line:
 
 ```js
-agent.addFilter(({ action }) => console.log(JSON.stringify(action)))
+agent.spy(({ event }) => console.log(JSON.stringify(event)))
 ```
 
 And conveniently, we can turn all the logging off in one place too, or make it dependent on an environment variable in a single place too. Cool!
@@ -44,8 +44,8 @@ The code shows two ways to eliminate callbacks, both of which come from the RxJS
 The long way: 
 
 ```js
-  agent.on("goodLines", ({ action }) => {
-    const lines = action.payload
+  agent.on("goodLines", ({ event }) => {
+    const lines = event.payload
 
     // This is effectively what bindNodeCallback did for us for the case of fs.readFile
     return new Observable(notify => {
@@ -77,18 +77,12 @@ const notifyOfFileContents = bindNodeCallback(fs.readFile)
 
 agent.on(
   "load",
-  ({ action: { payload } }) => notifyOfFileContents(payload, "UTF8"),
+  ({ event: { payload } }) => notifyOfFileContents(payload, "UTF8"),
   { type: "logLines" })
 ```
 
-We run upon an action of type `load`, and we return the Observable returned by `notifyOfFileContents` in an action of type `logLines`. That is so cool. No Promises, no async/await, just a way showing how to produce the event we want triggered after our event of type `load`.
+We run upon an event of type `load`, and we return the Observable returned by `notifyOfFileContents` in an event of type `logLines`. That is so cool. No Promises, no async/await, just a way showing how to produce the event we want triggered after our event of type `load`.
 
 ## Finally
 
-What Rx Helper helps you do is use two great concepts: events, and Observables, to orchestrate chains of functionality, linked by event names of your choosing. It allows you to easily add in cross-cutting concerns like persistence, authentication, validation, and as we saw, logging through the use of `filter`s. And it can keep your code from proliferating different ways to handle async. This can keep code reviews shorter, and help with the overall intelligibility of your codebase. Code is maintained far more than it is written, so a unified way of handling async, rather than a combination of all possible techniques will be in the interest of any team wanting to move quickly and accurately.
-
-### Resources:
-
-- An online REPL for this code: [REPL.it](https://repl.it/@deanius/RxHelperCrushesCallbacks)
-- See this code running [in a GIF](https://s3.amazonaws.com/www.deanius.com/RxHelperCrushesCallbacks.gif)
-- [A commit](https://github.com/deanius/rx-helper/commit/6fad9e29545145b7d00a1b8fe0a83981337865f6)  containing this code, plus a test case verifying its behavior with a combination of Jest and a custom test runner.
+What Rx Helper helps you do is use two great concepts: events, and Observables, to orchestrate chains of functionality, linked by event names of your choosing. It allows you to easily add in cross-cutting concerns like persistence, authentication, validation, and as we saw, logging through the use of `spy`/`filter`. And it can keep your code from proliferating different ways to handle async. This can keep code reviews shorter, and help with the overall intelligibility of your codebase. Code is maintained far more than it is written, so a unified way of handling async, rather than a combination of all possible techniques will be in the interest of any team wanting to move quickly and accurately.

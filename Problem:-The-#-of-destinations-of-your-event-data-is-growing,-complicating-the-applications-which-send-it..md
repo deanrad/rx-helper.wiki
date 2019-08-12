@@ -103,7 +103,7 @@ function publishFormChange() {
 
 Every handler given to `agent.on` gets a field under `result.completed`, including `GA`. And `result.completed` is a Promise for all the handlers that registered (aka subscribed) to that type of action to have finished. They are defined with [Object.defineProperty](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty), and do no work unless you register callbacks upon them, they're just there if you need them. Thank you, helpful friendly agent 👩🏻‍💻!
 
-For more, see [the code documentation](https://deanius.github.io/antares/docs/).
+For more, see [the code documentation](https://deanius.github.io/rx-helper/).
 
 # Summary
 

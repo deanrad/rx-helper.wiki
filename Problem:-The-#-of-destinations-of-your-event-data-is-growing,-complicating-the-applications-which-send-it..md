@@ -53,12 +53,12 @@ That's all that the form needs to care about - the **Pub** of **PubSub**.
 And with an RxHelper agent set up, adding new destinations for a `review/change` event is easy..
 
 ```js
-agent.on("review/change", ({ action }) => {
-  validate(action.payload) ? enableForm() : disableForm();
+agent.on("review/change", ({ event }) => {
+  validate(event.payload) ? enableForm() : disableForm();
 });
 
-agent.on(/review.*/, ({ action }) => {
-  sendGoogleAnalytics(action.payload);
+agent.on(/review.*/, ({ event }) => {
+  return sendGoogleAnalytics(event.payload);
 });
 ```
 
@@ -72,7 +72,7 @@ Did you know that browsers have a limited # of connections allowed they can use 
 
 ```js
 agent.on(/review.*/,
-    ({ action }) => {  sendGoogleAnalytics(action.payload) },
+    ({ event }) => {  return sendGoogleAnalytics(event.payload) },
     { concurrency: 'serial', name: 'GA' })
 ```
 
@@ -101,15 +101,15 @@ function publishFormChange() {
 }
 ```
 
-Every handler given to `agent.on` gets a field under `result.completed`, including `GA`. And `result.completed` is a Promise for all the handlers that registered (aka subscribed) to that type of action to have finished. They are defined with [Object.defineProperty](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty), and do no work unless you register callbacks upon them, they're just there if you need them. Thank you, helpful friendly agent 👩🏻‍💻!
+Every handler given to `agent.on` gets a field under `result.completed`, including `GA`. And `result.completed` is a Promise for all the handlers that registered (aka subscribed) to that type of event to have finished. They do no work unless you register callbacks upon them; they're just there if you need them. Thank you, helpful friendly agent 👩🏻‍💻!
 
 For more, see [the code documentation](https://deanius.github.io/rx-helper/).
 
 # Summary
 
-Just like the DOM has event bubbling/capturing as a way to trigger multiple consequences, an RxHelper agent allows the same thing, but with your own wiring. And while DOM events are triggered synchronously by default (and thus a failure during the bubble phase prevents further bubbling), the `agent` allows you to register synchronous handlers via `filter`, or, asynchronous, fault-isolated handlers via `on`. These features, as well as concurrency, are there to parameterize common scenarios of event handling, particularly with an eye on the ways applications tend to grow.
+An RxHelper agent is like an event bus that can help you assign consequences to your events. The `agent` allows you to register synchronous handlers via `filter`, or asynchronous, fault-isolated handlers via `on`. These features, as well as concurrency, are there to parameterize common scenarios of event handling, particularly with an eye on the ways applications tend to grow.
 
-The challenge is to use software development patterns that allow for change in the directions you are likely to go, without adding a great deal of complexity, or introducing coupling between modules that slow you down. As the culmination of several years of knowledge derived from working with PubSub systems, Observables, and web apps going back to Web 1.0, RxHelper has what it takes to scale an application, and keep it decoupled for iterations to come. While noone can predict the future, the use of SOLID principles stands the test of time.
+The challenge is to use software development patterns that allow for change in the directions you are likely to go, without adding a great deal of complexity, or introducing coupling between modules that slow you down. As the culmination of several years of knowledge derived from working with PubSub systems, Observables, and web apps going back to Web 1.0, RxHelper has what it takes to scale an application, and keep it decoupled for iterations to come.
 
 Can RxHelper help you? Try it out, and leave some feedback!
 
@@ -134,7 +134,7 @@ agent.on('ga/success', () => /* do more now that it's done */)
 
 ```js
 agent.process("review/change");
-agent.nextOfType("ga/success").then(/* do more now that it's done */);
+agent.getNextEvent("ga/success").then(/* do more now that it's done */);
 ```
 
 **Do something synchronous (like logging) with the `ga/success` event:**

@@ -1,4 +1,4 @@
-RxHelper was born after many great conversations with folks in the Redux-Observable chat room, including @jayphelps, and @berkeleytrue. I was convinced that R/O made many cool things possible, but my very first question was _"Why must this coolness live inside a Redux middleware?"_ Some time later, the essence of R/O was distilled into a Redux-less library called the Antares Protocol, which became this RxHelper library.
+RxHelper was born after many great conversations with folks in the Redux-Observable chat room, including @jayphelps, and @berkeleytrue. I was convinced that Redux-Observable made many cool things possible, but my very first question was _"Why must this coolness live inside a Redux middleware?"_ Some time later, the essence of Redux-Observable was distilled into a Redux-less library called the Antares Protocol, which became this RxHelper library.
 
 ### The Similarities:
 
@@ -8,10 +8,10 @@ RxHelper was born after many great conversations with folks in the Redux-Observa
 
 ### The Differences:
 
-- You need Redux for Redux-Observable (R/O), you don't with RxHelper (a store can be added via a [filter]())
-- The async takes place *inside* the store, with R/O, outside with RxHelper.
-- The one calling `.dispatch` has ways of directly accessing the results of those async operations with RxHelper, not so with R/O
-- RxJS Concurrency is utilized in chained `pipe`s with R/O, it's explicitly a configured parameter with RxHelper, thus read and understood and changed more readily
+- You need Redux for Redux-Observable (Redux-Observable), you don't with RxHelper (a store can be added via a [filter]())
+- The async takes place *inside* the store, with Redux-Observable, outside with RxHelper.
+- The one calling `.dispatch` has ways of directly accessing the results of those async operations with RxHelper, not so with Redux-Observable
+- RxJS Concurrency is utilized in chained `pipe`s with Redux-Observable, it's explicitly a configured parameter with RxHelper, thus read and understood and changed more readily
 
 ### Vocabulary Differences
 
@@ -90,8 +90,8 @@ agent.on(/start|accident/, () => {        // Upon an accident *or* the start of 
 
 // kicked off via agent.process({ type: 'start' })
 
-// If you want the actions to go through a store as well:
-agent.addFilter(({ action }) => store.dispatch(action))
+// If you want all events to go through a store as well:
+agent.filter(/.*/, ({ event }) => store.dispatch(event))
 ```
 
 

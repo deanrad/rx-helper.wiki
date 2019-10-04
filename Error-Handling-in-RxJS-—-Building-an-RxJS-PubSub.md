@@ -1,7 +1,6 @@
 # Building a PubSub Implementation on RxJS
 
-As I attempted to tighten up error-handling for the Rx-Helper library, I started digging deep into
-exactly how RxJS errors work.
+As I attempted to tighten up error-handling for the [Rx-Helper](https://github.com/deanius/rx-helper) library, I started digging deep into exactly how RxJS errors work.
 
 I made this contrived example, which uses an Observable, and two subscribers, one of which misbehaves, to answer the following burning question:
 
@@ -11,7 +10,7 @@ In other words, is RxJS suitable for PubSub? And if not, can we make it so?
 
 ## You Start Me Up
 
-A publish routine synchronously pushes two values, and one asyncronously via `setTimeout`.
+In our contrived example, a publish routine synchronously pushes two values, and one asynchronously via `setTimeout`.
 
 ```js
 function publishSomeData() {
@@ -208,7 +207,7 @@ Error: Im bad, will try to stop you from seeing more
 ➽ Done async publishing
 ```
 
-Even if we go to a 3rd and 4th event, and a filter is set to synchronously rejects the 3rd event,
+Even if we go to a 3rd and 4th event, and a filter is set to synchronously reject the 3rd event,
 ```js
 const not3Filter = ({ payload: v }) => {(v === 3) && throw new Error("Not 3, I have Trypophobia!")}
 
@@ -268,5 +267,7 @@ Error: Im bad, will stop you from seeing more
 
 So there we have it- RxJS error handling can be Hard to Handle, but with a little wrapper library like Rx-Helper over it we have a PubSub implementation that can be as robust as external job boxes. Well, up to the point of JavaScript being single-threaded. 
 
-That's all for the theory of it, read other articles in the wiki or in the Deanius Solutions blog for all the cool things you can build once you combine this idea with handlers that can return Observables and set their concurrency mode. The fun has only begun!
+Dean
+
+
 

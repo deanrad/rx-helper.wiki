@@ -9,7 +9,7 @@ I made this contrived example, which uses an Observable, and two subscribers, on
 
 In other words, is RxJS suitable for PubSub? And if not, can we make it so?
 
-## The setup
+## You Start Me Up
 
 A publish routine synchronously pushes two values, and one asyncronously via `setTimeout`.
 
@@ -62,7 +62,7 @@ const flakyObserver = {
 };
 ```
 
-## Just the Logs, Please!
+## It's Log, It's Log!
 
 To understand, let's build up from simple cases first. For example, if `flakyObserver` does not throw, we will see:
 

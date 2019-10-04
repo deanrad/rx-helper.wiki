@@ -266,5 +266,7 @@ Error: Im bad, will stop you from seeing more
 
 ## Err Of Our Ways
 
-So there we have it- RxJS error handling can be Hard to Handle, but with a little wrapper library over it we have a PubSub implementation that can be as robust as external job boxes. Well, up to the point of JavaScript being single-threaded. But even that we can address, if we be sure to stay asynchronous in our expectations (except for Filters), and use Promises to `catch` or ignore downstream errors.
+So there we have it- RxJS error handling can be Hard to Handle, but with a little wrapper library like Rx-Helper over it we have a PubSub implementation that can be as robust as external job boxes. Well, up to the point of JavaScript being single-threaded. 
+
+That's all for the theory of it, read other articles in the wiki or in the Deanius Solutions blog for all the cool things you can build once you combine this idea with handlers that can return Observables and set their concurrency mode. The fun has only begun!
 
